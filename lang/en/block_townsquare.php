@@ -29,6 +29,7 @@ $string['allcourses'] = 'All courses';
 $string['alltime'] = 'All time';
 $string['basicletterorigin'] = 'A notification from {$a->instancename}:';
 $string['basicletters'] = 'Notifications and deadlines';
+$string['cachedef_townsquarecontent'] = 'The posts and deadlines of the user';
 $string['completionletters'] = 'Activity completions';
 $string['configorientationmarkercolor'] = 'Configuration for the color of the orientation marker';
 $string['configtimespan'] = 'Setting, in which time span townsquare will search for notification in the past and future';
