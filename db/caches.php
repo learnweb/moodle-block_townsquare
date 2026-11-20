@@ -26,8 +26,9 @@ defined('MOODLE_INTERNAL') || die();
 
 
 $definitions = [
-    // Stores the items of townsquareevents. Structure: "items" => ["items" => array (items), "lastupdate" => int (timestamp)].
-    'townsquareevents' => [
+    // Stores the items of \block_townsquare\local\service\items for the session.
+    // Structure: "collection" => ["items" => array, "lastupdate" => int].
+    'townsquarecontent' => [
         'mode' => cache_store::MODE_SESSION,
         'simplekeys' => true,
         'simpledata' => false,
