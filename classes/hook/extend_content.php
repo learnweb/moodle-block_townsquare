@@ -26,6 +26,9 @@ use block_townsquare\item\post_item;
  * deadlines between timestart and timeend. Everything else (capabilities, groups, anonymity, ...) is checked by the
  * plugin that adds the items.
  *
+ * Town Square already shows the expected completions of all activities, so do not add them as deadlines. Otherwise
+ * they are shown twice.
+ *
  * @package     block_townsquare
  * @copyright   2026 Tamaro Walter
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

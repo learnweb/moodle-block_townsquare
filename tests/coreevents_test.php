@@ -276,6 +276,24 @@ final class coreevents_test extends \advanced_testcase {
         $this->assertEquals(true, empty(array_filter($coreevents, fn($event) => $event->name == $completion)));
     }
 
+    /**
+     * Test, if the expected completion of an activity without other deadlines is shown.
+     * @return void
+     */
+    public function test_activitycompletion_without_other_deadlines(): void {
+        $page = $this->getDataGenerator()->create_module(
+            'page',
+            ['course' => $this->testdata->course1->id],
+            ['completion' => COMPLETION_TRACKING_MANUAL, 'completionexpected' => time() + WEEKSECS]
+        );
+
+        $coreevents = $this->get_coreevents_from_user($this->testdata->student1);
+        $completions = array_values(array_filter($coreevents, fn($event) => $event->cmid == $page->cmid));
+        $this->assertCount(1, $completions);
+        $expected = get_string('completionexpectedfor', 'completion', (object) ['instancename' => $page->name]);
+        $this->assertEquals($expected, $completions[0]->name);
+    }
+
     // Helper functions.
 
     /**
