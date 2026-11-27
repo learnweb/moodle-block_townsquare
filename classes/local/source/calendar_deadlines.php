@@ -21,7 +21,8 @@ use block_townsquare\item\deadline_item;
 use context_module;
 
 /**
- * Source for the deadlines of the core modules: their calendar events, e.g. due dates and expected completions.
+ * Source for the deadlines in the calendar: the events of the core modules (e.g. due dates) and the expected
+ * completions of all modules.
  *
  * It works like a callback of the hook extend_content and is called by \block_townsquare\local\service\items.
  *
@@ -80,7 +81,8 @@ class calendar_deadlines {
             return [];
         }
 
-        // Due to compatability reasons, only events from core modules are shown.
+        // Due to compatability reasons, only events from core modules are shown. Expected completions are created by Moodle's
+        // Completion API for every module, so they are shown for all modules.
         $modules = ['assign', 'book', 'chat', 'choice', 'data', 'feedback', 'file', 'folder', 'forum', 'glossary', 'h5pactivity',
                     'imscp', 'label', 'lesson', 'lti', 'page', 'quiz', 'resource', 'scorm', 'survey', 'url', 'wiki', 'workshop', ];
 
@@ -101,7 +103,7 @@ class calendar_deadlines {
                 WHERE (e.timestart >= :timestart OR e.timestart+e.timeduration > :timeduration)
                   AND e.timestart <= :timeend
                   AND e.courseid $insqlcourses
-                  AND e.modulename $insqlmodules
+                  AND (e.modulename $insqlmodules OR e.eventtype = 'expectcompletionon')
                   AND m.visible = 1
                   AND (e.name NOT LIKE '" . '0' . "' AND e.eventtype NOT LIKE '" . '0' . "' )
                   AND (e.instance <> 0 AND e.visible = 1)
