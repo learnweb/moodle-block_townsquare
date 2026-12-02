@@ -24,7 +24,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
+import {request} from 'block_townsquare/api';
 import {getString} from "core/str";
 import Notification from 'core/notification';
 
@@ -57,17 +57,14 @@ export function init(settingsfromdb) {
         let timespans = collecttimefiltersettings();
         let courses = collectcoursesettings(settingsfromdb?.courses);
 
-        const data = {
-            methodname: 'block_townsquare_record_usersettings',
-            args: {
-                timefilterpast: timespans.timepast,
-                timefilterfuture: timespans.timefuture,
-                courses: courses,
-            },
+        const settings = {
+            timefilterpast: timespans.timepast,
+            timefilterfuture: timespans.timefuture,
+            courses: courses,
         };
 
         try {
-            await Ajax.call([data])[0];
+            await request('PUT', 'usersettings', settings);
         } catch (error) {
             Notification.exception(error);
             return;

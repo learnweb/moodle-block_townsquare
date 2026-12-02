@@ -24,7 +24,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
+import {request} from 'block_townsquare/api';
 import {getString} from "core/str";
 import Notification from 'core/notification';
 
@@ -36,7 +36,7 @@ const resetbutton = document.getElementById('ts_usersettings_resetbutton');
 export function init() {
     resetbutton.addEventListener('click', async() => {
         try {
-            await Ajax.call([{methodname: 'block_townsquare_reset_usersettings', args: {}}])[0];
+            await request('DELETE', 'usersettings');
         } catch (error) {
             Notification.exception(error);
             return;
