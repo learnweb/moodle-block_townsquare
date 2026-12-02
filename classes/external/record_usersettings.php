@@ -16,6 +16,7 @@
 
 namespace block_townsquare\external;
 
+use block_townsquare\local\service\usersettings;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
@@ -71,21 +72,12 @@ class record_usersettings extends external_api {
         int $timefilterfuture,
         string $courses
     ): bool {
-        global $DB, $USER;
+        global $USER;
         $params = self::validate_parameters(self::execute_parameters(), [
             'timefilterpast' => $timefilterpast, 'timefilterfuture' => $timefilterfuture, 'courses' => $courses,
         ]);
         self::validate_context(context_user::instance($USER->id));
-
-        $record = (object) $params;
-        $record->userid = $USER->id;
-        // Update the existing record or create a new one.
-        if ($id = $DB->get_field('block_townsquare_preferences', 'id', ['userid' => $USER->id])) {
-            $record->id = $id;
-            $DB->update_record('block_townsquare_preferences', $record);
-        } else {
-            $DB->insert_record('block_townsquare_preferences', $record);
-        }
+        usersettings::save($USER->id, $params['timefilterpast'], $params['timefilterfuture'], $params['courses']);
         return true;
     }
 }

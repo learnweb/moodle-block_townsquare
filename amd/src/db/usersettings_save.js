@@ -55,7 +55,7 @@ export function init(settingsfromdb) {
         // First step: collect the current settings.
         // Get the relevant time spans of the time filter.
         let timespans = collecttimefiltersettings();
-        let courses = collectcoursesettings(settingsfromdb.courses);
+        let courses = collectcoursesettings(settingsfromdb?.courses);
 
         const data = {
             methodname: 'block_townsquare_record_usersettings',

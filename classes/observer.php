@@ -16,6 +16,7 @@
 
 namespace block_townsquare;
 
+use block_townsquare\local\service\usersettings;
 use core\event\course_deleted;
 use dml_exception;
 
@@ -36,26 +37,6 @@ class observer {
      * @throws dml_exception
      */
     public static function course_deleted(course_deleted $event): void {
-        global $DB;
-        // Get the course id that is getting deleted.
-        $courseid = (string) $event->courseid;
-
-        // Only load records that may contain the course id (JSON key "<courseid>":).
-        $records = $DB->get_records_select(
-            table: 'block_townsquare_preferences',
-            select: $DB->sql_like('courses', ':pattern'),
-            params: ['pattern' => '%"' . $courseid . '":%'],
-            fields: 'id, courses'
-        );
-
-        // Go through each record that may have the course and delete it from the preferences.
-        foreach ($records as $record) {
-            $json = json_decode($record->courses ?? '');
-            if (is_object($json) && property_exists($json, $courseid)) {
-                unset($json->{$courseid});
-                $record->courses = json_encode($json);
-                $DB->update_record('block_townsquare_preferences', $record);
-            }
-        }
+        usersettings::remove_course($event->courseid);
     }
 }
