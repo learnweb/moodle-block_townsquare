@@ -21,9 +21,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 import Pending from 'core/pending';
+import {request} from 'block_townsquare/api';
 import {setup as postletterSetup} from 'block_townsquare/postletter';
 import {setup as filtercontrollerSetup} from 'block_townsquare/filter/filtercontroller';
 import {apply as applyCourseFilter, updateCourseList} from 'block_townsquare/filter/coursefilter';
@@ -59,11 +59,11 @@ export function init() {
         try {
             // Wait at least one rotation of the reload icon, so that a fast reload does not flicker.
             const [result] = await Promise.all([
-                Ajax.call([{methodname: "block_townsquare_reload", args: {}}])[0],
+                request('GET', 'content'),
                 new Promise(resolve => setTimeout(resolve, reduceMotion ? 0 : 600)),
             ]);
 
-            content.innerHTML = result;
+            content.innerHTML = result.html;
 
             // The reload button is outside of the reloaded content and shows the last update.
             const letters = content.querySelector('.townsquare_letters');
