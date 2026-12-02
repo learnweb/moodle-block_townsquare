@@ -16,6 +16,7 @@
 
 namespace block_townsquare\external;
 
+use block_townsquare\local\service\usersettings;
 use context_user;
 use core_external\external_api;
 use core_external\external_function_parameters;
@@ -53,9 +54,9 @@ class reset_usersettings extends external_api {
      * @throws dml_exception
      */
     public static function execute(): bool {
-        global $DB, $USER;
+        global $USER;
         self::validate_context(context_user::instance($USER->id));
-        $DB->delete_records('block_townsquare_preferences', ['userid' => $USER->id]);
+        usersettings::reset($USER->id);
         return true;
     }
 }

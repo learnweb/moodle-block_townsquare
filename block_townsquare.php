@@ -39,7 +39,7 @@ class block_townsquare extends block_base {
      * @throws \core\exception\moodle_exception
      */
     public function get_content(): stdClass {
-        global $DB, $USER;
+        global $USER;
 
         if ($this->content !== null) {
             return $this->content;
@@ -51,7 +51,7 @@ class block_townsquare extends block_base {
         $this->content->text = $this->page->get_renderer('core')->render($main);
 
         // Get the user settings if available.
-        $usersettings = $DB->get_record('block_townsquare_preferences', ['userid' => $USER->id]);
+        $usersettings = \block_townsquare\local\service\usersettings::get($USER->id);
 
         // Load all javascripts.
         $this->page->requires->js_call_amd('block_townsquare/postletter', 'init');
