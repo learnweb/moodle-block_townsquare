@@ -260,6 +260,66 @@ final class postevents_test extends \advanced_testcase {
         $this->assertTrue($result);
     }
 
+    /**
+     * Test, if the posts of a forum with separate groups are only shown to the members of the group.
+     * @return void
+     */
+    public function test_forum_separategroups(): void {
+        $datagenerator = $this->getDataGenerator();
+        $course = $this->testdata->course1->id;
+        $groupa = $datagenerator->create_group(['courseid' => $course]);
+        $groupb = $datagenerator->create_group(['courseid' => $course]);
+        $datagenerator->enrol_user($this->testdata->student2->id, $course, 'student');
+        $datagenerator->create_group_member(['groupid' => $groupa->id, 'userid' => $this->testdata->student1->id]);
+        $datagenerator->create_group_member(['groupid' => $groupb->id, 'userid' => $this->testdata->student2->id]);
+
+        $forum = $datagenerator->create_module('forum', ['course' => $course, 'groupmode' => SEPARATEGROUPS]);
+        $datagenerator->get_plugin_generator('mod_forum')->create_discussion(['course' => $course, 'forum' => $forum->id,
+            'userid' => $this->testdata->teacher->id, 'groupid' => $groupb->id, 'message' => 'Only for group B', ]);
+
+        $this->assertEquals([], $this->get_postmessages_from_user($this->testdata->student1));
+        $this->assertEquals(['Only for group B'], $this->get_postmessages_from_user($this->testdata->student2));
+    }
+
+    /**
+     * Test, if the replies in a Q&A forum are only shown to users who posted in the discussion.
+     * @return void
+     */
+    public function test_forum_qanda(): void {
+        $datagenerator = $this->getDataGenerator();
+        $forumgenerator = $datagenerator->get_plugin_generator('mod_forum');
+        $course = $this->testdata->course1->id;
+        $datagenerator->enrol_user($this->testdata->student2->id, $course, 'student');
+
+        $forum = $datagenerator->create_module('forum', ['course' => $course, 'type' => 'qanda']);
+        $discussion = $forumgenerator->create_discussion(['course' => $course, 'forum' => $forum->id,
+            'userid' => $this->testdata->teacher->id, 'message' => 'Question', ]);
+        $forumgenerator->create_post(['discussion' => $discussion->id, 'parent' => $discussion->firstpost,
+            'userid' => $this->testdata->student2->id, 'message' => 'Answer of student 2', 'created' => time() - 60, ]);
+
+        // The first student only sees the question until they answered it themselves. The forum shows the other answers
+        // once the editing time of the own answer is over.
+        $this->assertEquals(['Question'], $this->get_postmessages_from_user($this->testdata->student1));
+        $forumgenerator->create_post(['discussion' => $discussion->id, 'parent' => $discussion->firstpost,
+            'userid' => $this->testdata->student1->id, 'message' => 'Answer of student 1', 'created' => time() - HOURSECS, ]);
+        $this->assertEqualsCanonicalizing(
+            ['Question', 'Answer of student 1', 'Answer of student 2'],
+            $this->get_postmessages_from_user($this->testdata->student1)
+        );
+    }
+
+    /**
+     * Test, if deleted posts are not shown.
+     * @return void
+     */
+    public function test_forum_deleted(): void {
+        global $DB;
+        $this->create_forum_posts();
+        $DB->set_field('forum_posts', 'deleted', 1, ['id' => $this->testdata->fdiscussion1->firstpost]);
+
+        $this->assertEquals([], $this->get_postevents_from_user($this->testdata->student1));
+    }
+
     // Helper functions.
 
     /**
@@ -336,6 +396,15 @@ final class postevents_test extends \advanced_testcase {
         $this->setUser($user);
         items::purge_cache();
         return array_values(array_filter((new items())->get(), fn($item) => $item instanceof post_item));
+    }
+
+    /**
+     * Helper function to get the messages of the posts of a certain user, without HTML.
+     * @param object $user
+     * @return string[]
+     */
+    private function get_postmessages_from_user(object $user): array {
+        return array_map(fn($post) => trim(strip_tags($post->message)), $this->get_postevents_from_user($user));
     }
 
     /**

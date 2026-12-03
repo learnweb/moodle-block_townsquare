@@ -19,7 +19,9 @@ namespace block_townsquare\local\source;
 use block_townsquare\hook\extend_content;
 use block_townsquare\item\post_item;
 use context_module;
+use core_user;
 use core_user\fields;
+use mod_forum\local\container;
 use moodle_url;
 use user_picture;
 
@@ -41,7 +43,7 @@ class forum_posts {
         global $CFG, $PAGE;
         require_once($CFG->libdir . '/filelib.php');
 
-        foreach (self::get_forumposts_from_db($hook) as $post) {
+        foreach (self::filter_visible_posts($hook->userid, self::get_forumposts_from_db($hook)) as $post) {
             // Format the message.
             $context = context_module::instance($post->coursemoduleid);
             $message = file_rewrite_pluginfile_urls(
@@ -74,6 +76,35 @@ class forum_posts {
                 privatereplyto: $post->privatereplyto,
             ));
         }
+    }
+
+    /**
+     * Removes the posts the user cannot see in the forum. The forum checks for example the group mode, Q&A forums and
+     * the display period of discussions.
+     * @param int $userid
+     * @param array $posts The posts from the database, keyed by id
+     * @return array
+     */
+    private static function filter_visible_posts(int $userid, array $posts): array {
+        if ($posts == []) {
+            return [];
+        }
+        $vaults = container::get_vault_factory();
+        $managerfactory = container::get_manager_factory();
+        $user = core_user::get_user($userid);
+        $discussions = [];
+        $managers = [];
+        $visibleposts = [];
+        foreach ($vaults->get_post_vault()->get_from_ids(array_keys($posts)) as $post) {
+            $discussion = $discussions[$post->get_discussion_id()] ??=
+                $vaults->get_discussion_vault()->get_from_id($post->get_discussion_id());
+            $manager = $managers[$discussion->get_forum_id()] ??=
+                $managerfactory->get_capability_manager($vaults->get_forum_vault()->get_from_id($discussion->get_forum_id()));
+            if ($manager->can_view_post($user, $discussion, $post)) {
+                $visibleposts[$post->get_id()] = $posts[$post->get_id()];
+            }
+        }
+        return $visibleposts;
     }
 
     /**
@@ -110,6 +141,7 @@ class forum_posts {
                 JOIN {course_modules} cm ON (cm.course = module.course AND cm.module = modules.id AND cm.instance = module.id)
                 WHERE discuss.course $insqlcourses
                     AND posts.created > :timestart
+                    AND posts.deleted = 0
                     AND cm.visible = 1
                     AND modules.visible = 1
                     AND ( posts.privatereplyto = 0 OR posts.userid = :userid OR posts.privatereplyto = :userid2)
