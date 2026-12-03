@@ -24,9 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026120200;
+$plugin->version = 2026120301;
 $plugin->requires = 2025100600.00; // Require Moodle 5.1.
-$plugin->supported = [501, 502];
+$plugin->supported = [501, 503];
 $plugin->component = 'block_townsquare';
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = 'v5.2-r2';
+$plugin->release = 'v5.3-r1';
