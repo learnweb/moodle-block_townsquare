@@ -83,8 +83,7 @@ class calendar_deadlines {
 
         // Due to compatability reasons, only events from core modules are shown. Expected completions are created by Moodle's
         // Completion API for every module, so they are shown for all modules.
-        $modules = ['assign', 'book', 'chat', 'choice', 'data', 'feedback', 'file', 'folder', 'forum', 'glossary', 'h5pactivity',
-                    'imscp', 'label', 'lesson', 'lti', 'page', 'quiz', 'resource', 'scorm', 'survey', 'url', 'wiki', 'workshop', ];
+        $modules = \core_plugin_manager::standard_plugins_list('mod');
 
         // Prepare params for sql statement.
         $timenow = time();
