@@ -98,7 +98,7 @@ Feature: The townsquare block allows users to see notifications from different c
     And I click on "C1" "checkbox"
     Then I should see "2 of 3 courses" in the "#ts_course_filter_button" "css_element"
     When I select the townsquare time span "1 week"
-    Then I should see "±1 week" in the "#ts_time_filter_button" "css_element"
+    Then I should see "1 week" in the "#ts_time_filter_button" "css_element"
     When I select the townsquare time span "All time"
     Then I should see "All time" in the "#ts_time_filter_button" "css_element"
 

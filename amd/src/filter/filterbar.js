@@ -18,7 +18,7 @@
  *
  * This file implements 2 functionalities:
  * - Shows the selected courses in the course filter button, e.g. "All courses" or "2 of 3 courses".
- * - Shows the selected time span in the time filter button, e.g. "All time" or "±1 week".
+ * - Shows the selected time span in the time filter button, e.g. "All time" or "1 week".
  *   A filter that does not show everything is highlighted.
  *
  * @module     block_townsquare/filter/filterbar
@@ -59,14 +59,14 @@ function updateCourseLabel(root) {
 }
 
 /**
- * Shows the selected time span in the time filter button, e.g. "All time" or "±1 week".
+ * Shows the selected time span in the time filter button, e.g. "All time" or "1 week".
  * @param {HTMLElement} root
  */
 function updateTimeLabel(root) {
     const label = root.querySelector(Selectors.timeLabel);
     const selected = root.querySelector(Selectors.selectedTime);
     const all = selected.id === 'ts_time_all';
-    label.textContent = all ? label.dataset.all : `\u00b1${selected.labels[0].textContent.trim()}`;
+    label.textContent = all ? label.dataset.all : selected.labels[0].textContent.trim();
     setFilterActive(label.closest('button'), !all);
 }
 
