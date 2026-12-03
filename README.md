@@ -1,7 +1,12 @@
-# Town Square
+<h1 align="center">
+  <img src="pix/icon.png" alt="" width="120"><br>
+  Town Square
+</h1>
 
-![Moodle 5.1–5.2](https://img.shields.io/badge/Moodle-5.1%E2%80%935.2-f98012)
-[![Latest release](https://img.shields.io/github/v/release/learnweb/moodle-block_townsquare)](https://github.com/learnweb/moodle-block_townsquare/releases/latest)
+<p align="center">
+  <img src="https://img.shields.io/badge/Moodle-5.1%E2%80%935.3-f98012" alt="Moodle 5.1–5.3">
+  <a href="https://github.com/learnweb/moodle-block_townsquare/releases/latest"><img src="https://img.shields.io/github/v/release/learnweb/moodle-block_townsquare" alt="Latest release"></a>
+</p>
 
 **Everything that is going on in your courses, on one page.** Town Square is a block for the Moodle dashboard that
 collects the deadlines and the new forum posts of all courses in one list, sorted by day.
