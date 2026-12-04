@@ -27,6 +27,7 @@ use core\router\schema\objects\schema_object;
 use core\router\schema\parameters\query_parameter;
 use core\router\schema\request_body;
 use core\router\schema\response\content\payload_response_type;
+use core\router\scope\scopeset;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -65,7 +66,7 @@ class usersettings_controller {
         ),
         responses: [new empty_response()],
     )]
-    #[\core\router\scope\unscoped_resource]
+    #[scopeset(new \core_user\route\scope\user\update_self())]
     public function save_usersettings(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface {
         global $USER;
         self::require_login_and_sesskey($request);
@@ -93,7 +94,7 @@ class usersettings_controller {
         queryparams: [new query_parameter(name: 'sesskey', type: param::ALPHANUM, required: true)],
         responses: [new empty_response()],
     )]
-    #[\core\router\scope\unscoped_resource]
+    #[scopeset(new \core_user\route\scope\user\update_self())]
     public function reset_usersettings(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface {
         global $USER;
         self::require_login_and_sesskey($request);

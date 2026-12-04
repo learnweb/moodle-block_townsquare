@@ -24,6 +24,7 @@ use core\param;
 use core\router\route;
 use core\router\schema\parameters\query_parameter;
 use core\router\schema\response\payload_response;
+use core\router\scope\scopeset;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -52,7 +53,7 @@ class content_controller {
         queryparams: [new query_parameter(name: 'sesskey', type: param::ALPHANUM, required: true)],
         responses: [new value_response('html', param::RAW)],
     )]
-    #[\core\router\scope\unscoped_resource]
+    #[scopeset(new \core_course\route\scope\course\content\read())]
     public function get_content(ServerRequestInterface $request, ResponseInterface $response): payload_response {
         global $PAGE;
         self::require_login_and_sesskey($request);
